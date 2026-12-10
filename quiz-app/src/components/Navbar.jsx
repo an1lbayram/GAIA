@@ -17,19 +17,19 @@ const Navbar = ({ theme, toggleTheme, isPomoOpen, setIsPomoOpen }) => {
           <span className="logo-text">GA<span className="logo-accent">IA</span></span>
         </Link>
 
-        <nav className="navbar-nav">
-          <Link to="/" className={`nav-item ${isActive('/') ? 'active' : ''}`}>
-            <Home size={18} />
+        <nav className="navbar-nav" aria-label="Ana gezinme">
+          <Link to="/" className={`nav-item ${isActive('/') ? 'active' : ''}`} aria-current={isActive('/') ? 'page' : undefined}>
+            <Home size={18} aria-hidden="true" />
             <span>Ana Sayfa</span>
           </Link>
-          <Link to="/history" className={`nav-item ${isActive('/history') ? 'active' : ''}`}>
-            <History size={18} />
+          <Link to="/history" className={`nav-item ${isActive('/history') ? 'active' : ''}`} aria-current={isActive('/history') ? 'page' : undefined}>
+            <History size={18} aria-hidden="true" />
             <span>Geçmiş</span>
           </Link>
         </nav>
 
         <div className="navbar-actions">
-          <button 
+          <button type="button"
             className={`icon-btn ${isPomoOpen ? 'active' : ''}`} 
             onClick={() => setIsPomoOpen(!isPomoOpen)} 
             aria-label="Pomodoro Zamanlayıcı"
@@ -37,7 +37,7 @@ const Navbar = ({ theme, toggleTheme, isPomoOpen, setIsPomoOpen }) => {
           >
             <Timer size={18} />
           </button>
-          <button 
+          <button type="button"
             className="icon-btn" 
             onClick={toggleTheme} 
             aria-label="Tema Değiştir"
@@ -46,10 +46,12 @@ const Navbar = ({ theme, toggleTheme, isPomoOpen, setIsPomoOpen }) => {
             {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
           </button>
           
-          <button 
+          <button type="button"
             className="icon-btn mobile-toggle" 
             onClick={() => setIsOpen(!isOpen)} 
             aria-label="Menüyü Aç/Kapat"
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
           >
             {isOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -57,11 +59,11 @@ const Navbar = ({ theme, toggleTheme, isPomoOpen, setIsPomoOpen }) => {
       </div>
 
       {isOpen && (
-        <nav className="mobile-nav animate-fade-in">
-          <Link to="/" className={isActive('/') ? 'active' : ''} onClick={() => setIsOpen(false)}>
+        <nav id="mobile-navigation" className="mobile-nav animate-fade-in" aria-label="Mobil gezinme">
+          <Link to="/" className={isActive('/') ? 'active' : ''} aria-current={isActive('/') ? 'page' : undefined} onClick={() => setIsOpen(false)}>
             <Home size={18}/> Ana Sayfa
           </Link>
-          <Link to="/history" className={isActive('/history') ? 'active' : ''} onClick={() => setIsOpen(false)}>
+          <Link to="/history" className={isActive('/history') ? 'active' : ''} aria-current={isActive('/history') ? 'page' : undefined} onClick={() => setIsOpen(false)}>
             <History size={18}/> Geçmiş
           </Link>
         </nav>

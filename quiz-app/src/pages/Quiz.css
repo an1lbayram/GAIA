@@ -1,7 +1,9 @@
 .quiz-container {
   max-width: 850px;
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
-  padding: 1rem 1.5rem 5rem;
+  padding: 1rem clamp(1rem, 4vw, 1.5rem) 5rem;
 }
 
 .quiz-empty-container {
@@ -163,6 +165,7 @@
   line-height: 1.5;
   color: var(--text-primary);
   margin-bottom: 2rem;
+  overflow-wrap: anywhere;
 }
 
 /* ── Options ── */
@@ -208,6 +211,7 @@
 .option-text {
   flex-grow: 1;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .status-icon {
@@ -321,4 +325,12 @@
   .next-btn { width: 100%; justify-content: center; }
   .quiz-progress-info { flex-direction: column; align-items: flex-start; }
   .quiz-header-right { width: 100%; justify-content: space-between; margin-top: 6px; }
+}
+
+@media (max-width: 420px) {
+  .quiz-progress-wrapper { padding: 0.875rem 1rem; }
+  .question-card { padding: 1.25rem; }
+  .option-marker { margin-right: 10px; }
+  .quiz-header-right { gap: 6px; }
+  .btn-finish-early { padding-inline: 10px; }
 }

@@ -3,10 +3,10 @@ import './Footer.css';
 
 const Footer = () => {
   return (
-    <footer className="footer">
+    <footer className="footer" aria-label="Alt bilgi">
       <div className="footer-inner">
         <div className="footer-left">
-          <Sparkles size={16} className="footer-sparkle" />
+          <Sparkles size={16} className="footer-sparkle" aria-hidden="true" />
           <span className="footer-brand">GAIA</span>
           <span className="footer-version">v1.0</span>
         </div>
@@ -32,7 +32,7 @@ const Footer = () => {
             aria-label="Geliştirici Web Sitesi"
             title="Geliştirici Web Sitesi"
           >
-            <ExternalLink size={16} />
+            <ExternalLink size={16} aria-hidden="true" />
           </a>
         </div>
       </div>

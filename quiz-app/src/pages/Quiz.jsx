@@ -14,21 +14,29 @@ const shuffleArray = (arr) => {
 };
 
 const getQuestionsForSubject = (subjectId, customQuestions) => {
-  if (customQuestions && Array.isArray(customQuestions)) {
-    return customQuestions;
+  const isValidQuestion = q => q && typeof q === 'object'
+    && typeof q.question === 'string'
+    && Array.isArray(q.options)
+    && q.options.length >= 2
+    && q.options.every(option => typeof option === 'string')
+    && Number.isInteger(q.correct)
+    && q.correct >= 0
+    && q.correct < q.options.length;
+  if (Array.isArray(customQuestions)) {
+    return customQuestions.filter(isValidQuestion).map((q, index) => ({ ...q, id: q.id ?? `custom-${index}` }));
   }
   if (subjectId === 'karma-test') {
     const allQs = [];
     Object.keys(questionsData).forEach(sKey => {
       if (Array.isArray(questionsData[sKey])) {
-        questionsData[sKey].forEach(q => allQs.push({ ...q, subjectId: sKey }));
+        questionsData[sKey].filter(isValidQuestion).forEach((q, index) => allQs.push({ ...q, id: `${sKey}-${q.id ?? index}`, subjectId: sKey }));
       }
     });
     return shuffleArray(allQs).slice(0, 20);
   }
   const subjectQs = questionsData[subjectId];
-  if (subjectQs) {
-    return shuffleArray(subjectQs);
+  if (Array.isArray(subjectQs)) {
+    return shuffleArray(subjectQs.filter(isValidQuestion));
   }
   return [];
 };
@@ -51,6 +59,7 @@ const Quiz = () => {
   const [soundEnabled, setSoundEnabled] = useState(true);
 
   const audioCtxRef = useRef(null);
+  const finishedRef = useRef(false);
 
   // Elapsed timer effect
   useEffect(() => {
@@ -117,7 +126,7 @@ const Quiz = () => {
 
     setAnswersMap(prev => ({
       ...prev,
-      [currentQuestion.id]: {
+      [currentIndex]: {
         questionId: currentQuestion.id,
         question: currentQuestion.question,
         options: currentQuestion.options,
@@ -127,13 +136,16 @@ const Quiz = () => {
         isStarred: !!starredQuestions[currentQuestion.id]
       }
     }));
-  }, [selectedAnswer, currentQuestion, starredQuestions, playFeedbackSound]);
+  }, [selectedAnswer, currentQuestion, currentIndex, starredQuestions, playFeedbackSound]);
 
   const finishQuiz = useCallback((updatedMap) => {
-    const finalAnswers = questions.map(q => {
-      if (updatedMap[q.id]) {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    const finalAnswers = questions.map((q, index) => {
+      const answer = updatedMap[index];
+      if (answer) {
         return {
-          ...updatedMap[q.id],
+          ...answer,
           isStarred: !!starredQuestions[q.id]
         };
       }
@@ -156,9 +168,10 @@ const Quiz = () => {
     };
 
     try {
-      const history = JSON.parse(localStorage.getItem('quizHistory') || '[]');
+      const saved = JSON.parse(localStorage.getItem('quizHistory') || '[]');
+      const history = Array.isArray(saved) ? saved : [];
       history.unshift(resultData);
-      localStorage.setItem('quizHistory', JSON.stringify(history));
+      localStorage.setItem('quizHistory', JSON.stringify(history.slice(0, 5000)));
     } catch {
       /* ignore storage errors */
     }
@@ -178,7 +191,7 @@ const Quiz = () => {
     if (skipped && !isAnswered && currentQuestion) {
       currentMap = {
         ...answersMap,
-        [currentQuestion.id]: {
+        [currentIndex]: {
           questionId: currentQuestion.id,
           question: currentQuestion.question,
           options: currentQuestion.options,
@@ -199,7 +212,7 @@ const Quiz = () => {
     } else {
       finishQuiz(currentMap);
     }
-  }, [answersMap, isAnswered, currentQuestion, starredQuestions, currentIndex, questions.length, finishQuiz]);
+  }, [answersMap, isAnswered, currentQuestion, currentIndex, starredQuestions, questions.length, finishQuiz]);
 
   // Keyboard navigation support
   useEffect(() => {

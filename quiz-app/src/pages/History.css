@@ -1,7 +1,9 @@
 .history-container {
   max-width: 1050px;
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
-  padding: 1rem 1.5rem 5rem;
+  padding: 1rem clamp(1rem, 4vw, 1.5rem) 5rem;
 }
 
 .history-header {
@@ -85,6 +87,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 1.5rem;
+  flex-wrap: wrap;
 }
 
 .filter-label {
@@ -129,7 +132,7 @@
 /* ── Grid ── */
 .history-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
   gap: 1.5rem;
 }
 
@@ -183,6 +186,7 @@
   align-items: center;
   margin-bottom: 1.5rem;
   padding: 0 0.5rem;
+  min-width: 0;
 }
 
 .hc-score {
@@ -303,7 +307,10 @@
 }
 
 @media (max-width: 640px) {
-  .history-grid { grid-template-columns: 1fr; }
+  .history-grid { grid-template-columns: minmax(0, 1fr); }
   .history-header { flex-direction: column; }
+  .history-header-actions { width: 100%; }
   .analytics-summary-card { grid-template-columns: 1fr; padding: 1.25rem; }
+  .history-filter-bar { align-items: flex-start; }
+  .history-select-filter { max-width: 100%; }
 }

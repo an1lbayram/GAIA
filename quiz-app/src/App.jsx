@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useParams } from 'react-router-dom';
 import Home from './pages/Home';
 import Quiz from './pages/Quiz';
 import Results from './pages/Results';
@@ -11,8 +11,19 @@ import Pomodoro from './components/Pomodoro';
 import { ArrowUp } from 'lucide-react';
 import './App.css'; 
 
+function QuizRoute() {
+  const { subjectId } = useParams();
+  return <Quiz key={subjectId} />;
+}
+
 function App() {
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const [isPomoOpen, setIsPomoOpen] = useState(false);
   const [showScroll, setShowScroll] = useState(false);
 
@@ -22,7 +33,11 @@ function App() {
     } else {
       document.documentElement.classList.remove('dark');
     }
-    localStorage.setItem('theme', theme);
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      // Theme remains usable for the current session when storage is unavailable.
+    }
   }, [theme]);
 
   useEffect(() => {
@@ -48,7 +63,7 @@ function App() {
         <main className="main-content">
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/quiz/:subjectId" element={<Quiz />} />
+            <Route path="/quiz/:subjectId" element={<QuizRoute />} />
             <Route path="/results" element={<Results />} />
             <Route path="/history" element={<History />} />
           </Routes>

@@ -3,6 +3,32 @@ import { useNavigate } from 'react-router-dom';
 import { Clock, Book, ArrowRight, Activity, Trash2, Download, Upload, BarChart2, Filter } from 'lucide-react';
 import './History.css';
 
+const MAX_HISTORY_RECORDS = 5000;
+const MAX_QUESTIONS_PER_RECORD = 500;
+
+const isValidAnswer = answer => answer && typeof answer === 'object'
+  && typeof answer.question === 'string'
+  && Array.isArray(answer.options)
+  && answer.options.length >= 2
+  && answer.options.every(option => typeof option === 'string')
+  && Number.isInteger(answer.correct)
+  && answer.correct >= 0
+  && answer.correct < answer.options.length
+  && (answer.selected == null || (Number.isInteger(answer.selected) && answer.selected >= 0 && answer.selected < answer.options.length));
+
+const isValidRecord = record => record && typeof record === 'object'
+  && typeof record.subjectId === 'string'
+  && typeof record.date === 'string'
+  && Number.isFinite(Date.parse(record.date))
+  && Array.isArray(record.answers)
+  && record.answers.length <= MAX_QUESTIONS_PER_RECORD
+  && record.answers.every(isValidAnswer)
+  && (record.elapsedSeconds === undefined || (Number.isFinite(record.elapsedSeconds) && record.elapsedSeconds >= 0));
+
+const normalizeHistory = records => Array.isArray(records)
+  ? records.filter(isValidRecord).sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, MAX_HISTORY_RECORDS)
+  : [];
+
 const subjects = {
   'bilgisayar-aglari': { name: 'Bilgisayar Ağları', color: '#3b82f6' },
   'bilisim-sistemleri': { name: 'Bilişim Sistemleri Analiz', color: '#10b981' },
@@ -20,26 +46,25 @@ const History = () => {
 
   const [history, setHistory] = useState(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem('quizHistory') || '[]');
-      saved.sort((a, b) => new Date(b.date) - new Date(a.date));
-      return saved;
+      return normalizeHistory(JSON.parse(localStorage.getItem('quizHistory') || '[]'));
     } catch {
       return [];
     }
   });
 
   const saveHistory = (newHistory) => {
-    setHistory(newHistory);
+    const normalizedHistory = normalizeHistory(newHistory);
+    setHistory(normalizedHistory);
     try {
-      localStorage.setItem('quizHistory', JSON.stringify(newHistory));
+      localStorage.setItem('quizHistory', JSON.stringify(normalizedHistory));
     } catch {
       /* ignore */
     }
   };
 
-  const handleDelete = (indexToDelete) => {
+  const handleDelete = (recordToDelete) => {
     if (window.confirm('Bu test sonucunu silmek istediğinizden emin misiniz?')) {
-      const newHistory = history.filter((_, idx) => idx !== indexToDelete);
+      const newHistory = history.filter(record => record !== recordToDelete);
       saveHistory(newHistory);
     }
   };
@@ -64,14 +89,21 @@ const History = () => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Dosya boyutu 5 MB sınırını aşamaz.');
+      e.target.value = '';
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
         const importedData = JSON.parse(event.target.result);
         if (Array.isArray(importedData)) {
-          const merged = [...importedData, ...history].sort((a, b) => new Date(b.date) - new Date(a.date));
+          const validImported = normalizeHistory(importedData);
+          const merged = normalizeHistory([...validImported, ...history]);
           saveHistory(merged);
-          alert(`${importedData.length} kayıt başarıyla içeri aktarıldı!`);
+          alert(`${validImported.length} geçerli kayıt içeri aktarıldı!`);
         } else {
           alert('Geçersiz dosya formatı.');
         }
@@ -79,6 +111,7 @@ const History = () => {
         alert('Dosya okuma hatası oluştu.');
       }
     };
+    reader.onerror = () => alert('Dosya okuma hatası oluştu.');
     reader.readAsText(file);
     e.target.value = '';
   };
@@ -284,7 +317,7 @@ const History = () => {
                   </div>
                   
                   <div className="hc-actions">
-                    <button className="hc-action-btn delete-btn" onClick={() => handleDelete(index)} aria-label="Sil" title="Sil">
+                    <button className="hc-action-btn delete-btn" onClick={() => handleDelete(record)} aria-label="Sil" title="Sil">
                       <Trash2 size={16} />
                     </button>
                     <button className="hc-action-btn view-btn" onClick={() => navigate('/results', { state: { resultData: record } })} aria-label="Detayları Gör" title="Detayları Gör">

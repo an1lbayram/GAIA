@@ -1,8 +1,8 @@
 /* ── FAB (Minimized) ── */
 .pomodoro-fab {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  right: calc(20px + env(safe-area-inset-right, 0px));
   z-index: 90;
   display: flex;
   align-items: center;
@@ -36,10 +36,13 @@
 /* ── Panel (Expanded) ── */
 .pomodoro-panel {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  right: calc(20px + env(safe-area-inset-right, 0px));
   z-index: 90;
   width: 220px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
   background: var(--card-bg-solid);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
@@ -238,8 +241,16 @@
 }
 
 @media (max-width: 768px) {
-  .pomodoro-panel { width: 190px; padding: 12px; bottom: 12px; right: 12px; }
-  .pomodoro-fab { bottom: 12px; right: 12px; }
+  .pomodoro-panel {
+    width: 190px;
+    padding: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+  }
+  .pomodoro-fab {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+  }
 }
 
 .pomo-settings {

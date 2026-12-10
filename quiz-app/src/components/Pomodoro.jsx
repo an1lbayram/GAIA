@@ -141,17 +141,17 @@ const Pomodoro = ({ isOpen, setIsOpen }) => {
   if (!isOpen) return null;
 
   return (
-    <div className={`pomodoro-panel ${mode === 'work' ? 'work' : 'break'}`}>
+    <section className={`pomodoro-panel ${mode === 'work' ? 'work' : 'break'}`} aria-label="Pomodoro zamanlayıcısı">
       <div className="pomo-header">
         <div className="pomo-title">
           <Timer size={14} />
           <span>Pomodoro</span>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
-          <button className="pomo-minimize" onClick={() => setShowSettings(!showSettings)} aria-label="Ayarlar">
+          <button type="button" className="pomo-minimize" onClick={() => setShowSettings(!showSettings)} aria-label="Ayarlar" aria-expanded={showSettings}>
             <Settings size={16} />
           </button>
-          <button className="pomo-minimize" onClick={() => setIsOpen(false)} aria-label="Küçült">
+          <button type="button" className="pomo-minimize" onClick={() => setIsOpen(false)} aria-label="Küçült">
             <ChevronDown size={16} />
           </button>
         </div>
@@ -178,33 +178,33 @@ const Pomodoro = ({ isOpen, setIsOpen }) => {
       ) : (
         <>
           <div className="pomo-tabs">
-            <button className={mode === 'work' ? 'active' : ''} onClick={() => switchMode('work')}>Çalışma</button>
-            <button className={mode === 'shortBreak' || mode === 'longBreak' ? 'active' : ''} onClick={() => switchMode('shortBreak')}>Mola</button>
+            <button type="button" className={mode === 'work' ? 'active' : ''} aria-pressed={mode === 'work'} onClick={() => switchMode('work')}>Çalışma</button>
+            <button type="button" className={mode === 'shortBreak' || mode === 'longBreak' ? 'active' : ''} aria-pressed={mode === 'shortBreak' || mode === 'longBreak'} onClick={() => switchMode('shortBreak')}>Mola</button>
           </div>
 
           <div className="pomo-display">
-            <svg className="pomo-ring" viewBox="0 0 120 120">
+            <svg className="pomo-ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
               <circle cx="60" cy="60" r="52" className="ring-bg" />
               <circle cx="60" cy="60" r="52" className="ring-fill" 
                 strokeDasharray={`${2 * Math.PI * 52}`}
                 strokeDashoffset={`${2 * Math.PI * 52 * (1 - progress / 100)}`}
               />
             </svg>
-            <span className="pomo-time">{fmt(timeLeft)}</span>
+            <span className="pomo-time" role="timer" aria-label={`Kalan süre: ${fmt(timeLeft)}`}>{fmt(timeLeft)}</span>
             <span className="pomo-cycle-text">{cycleCount % 4}/4 Döngü</span>
           </div>
 
           <div className="pomo-controls">
-            <button onClick={resetTimer} className="pomo-btn" aria-label="Sıfırla" title="Sıfırla">
+            <button type="button" onClick={resetTimer} className="pomo-btn" aria-label="Sıfırla" title="Sıfırla">
               <RotateCcw size={16} />
             </button>
-            <button onClick={toggleTimer} className="pomo-btn pomo-play" aria-label="Oynat/Duraklat" title="Oynat/Duraklat">
+            <button type="button" onClick={toggleTimer} className="pomo-btn pomo-play" aria-label={isActive ? 'Duraklat' : 'Başlat'} title={isActive ? 'Duraklat' : 'Başlat'}>
               {isActive ? <Pause size={18} /> : <Play size={18} />}
             </button>
           </div>
         </>
       )}
-    </div>
+    </section>
   );
 };
 

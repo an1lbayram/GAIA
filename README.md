@@ -25,66 +25,35 @@
 
 ---
 
-## 💻 Sistem Gereksinimleri
+## ⚡ Kolay Kurulum
 
-1. **Node.js** (v18.0.0 veya üzeri): [Node.js İndir](https://nodejs.org/)
-2. **Git**: [Git İndir](https://git-scm.com/)
+### Ön koşullar
 
----
+- **Node.js 20.19+ veya 22.12+** ve npm (Node.js ile birlikte gelir). Bu sürümler, projedeki Vite 8 sürümünün gereksinimidir. [Node.js'i indirin](https://nodejs.org/).
+- Depoyu klonlamak için **Git**. [Git'i indirin](https://git-scm.com/).
 
-## 🚀 Kurulum ve Çalıştırma
+### Kurulum ve geliştirme sunucusu
 
-### ⚡ Tek Satırda Kurulum ve Çalıştırma (Hızlı Başlangıç)
+Terminalde aşağıdaki komutları sırasıyla çalıştırın:
 
-Terminalinizde (PowerShell / CMD) aşağıdaki komutu yapıştırarak projeyi clone'layabilir ve anında çalıştırabilirsiniz:
-
-```bash
-git clone https://github.com/an1lbayram/GAIA.git && cd GAIA && node launcher.js
-```
-
-*(Veya manuel npm çalıştırması):*
-```bash
-git clone https://github.com/an1lbayram/GAIA.git && cd GAIA && npm install && npm run dev
-```
-
----
-
-### 📋 Adım Adım Kurulum (Hiç Bilmeyenler İçin)
-
-#### 1️⃣ Terminal / Komut Satırını Açın
-Windows Başlat menüsünden `PowerShell` veya `CMD` uygulamasını açın.
-
-#### 2️⃣ Repoyu Klonlayın
-Projeyi bilgisayarınıza indirmek için:
 ```bash
 git clone https://github.com/an1lbayram/GAIA.git
-```
-
-#### 3️⃣ Proje Klasörüne Geçin
-```bash
 cd GAIA
+npm install --prefix quiz-app
+npm run dev
 ```
 
-#### 4️⃣ Başlatıcıyı (Launcher) Çalıştırın
-Sistemdeki paketleri otomatik kontrol edip uygulamayı başlatmak için:
-```bash
-node launcher.js
-```
-*(Windows kullanıcıları alternatif olarak `GAIA_Baslat.bat` dosyasına çift tıklayabilir).*
-
-#### 5️⃣ Uygulamayı Açın
-Tarayıcınızda açılan başlatıcı ekranından **"Uygulamayı Başlat"** butonuna basın. Vite geliştirme sunucusu (`http://localhost:5173`) otomatik açılacaktır!
-
----
-
-## 🛠️ Derleme ve Yayınlama (Build)
-
-Uygulamayı üretime hazır statik paket haline getirmek için:
+Uygulamayı `http://localhost:5173` adresinde açın. Bağımlılıklar `quiz-app` içinde kurulur; kök dizindeki `npm run dev`, uygulamanın geliştirme betiğini çalıştırır. Alternatif olarak doğrudan uygulama dizininden:
 
 ```bash
-npm run build
+cd quiz-app
+npm install
+npm run dev
 ```
-Oluşan `quiz-app/dist` klasörünü Vercel, Netlify veya GitHub Pages üzerinde yayınlayabilirsiniz.
+
+### Derleme ve diğer betikler
+
+Kök dizinden `npm run build` üretim derlemesini oluşturur (`quiz-app/dist`); ardından `npm run preview` ile derlemeyi yerel olarak önizleyebilirsiniz. Uygulama dizininde de `npm run build`, `npm run preview` ve `npm run lint` betikleri bulunur. Kök dizindeki `npm run lint` ise uygulamanın lint betiğini çalıştırır.
 
 ---
 

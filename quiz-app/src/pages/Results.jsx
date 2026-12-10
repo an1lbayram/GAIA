@@ -13,7 +13,23 @@ const Results = () => {
   const [filter, setFilter] = useState('all'); // all, correct, wrong, blank, starred
   const [copied, setCopied] = useState(false);
 
-  const resultData = location.state?.resultData;
+  const candidate = location.state?.resultData;
+  const isValidAnswer = answer => answer && typeof answer === 'object'
+    && typeof answer.question === 'string'
+    && Array.isArray(answer.options)
+    && answer.options.length >= 2
+    && answer.options.every(option => typeof option === 'string')
+    && Number.isInteger(answer.correct)
+    && answer.correct >= 0
+    && answer.correct < answer.options.length
+    && (answer.selected == null || (Number.isInteger(answer.selected) && answer.selected >= 0 && answer.selected < answer.options.length));
+  const hasValidAnswers = Array.isArray(candidate?.answers)
+    && candidate.answers.length > 0
+    && candidate.answers.length <= 500
+    && candidate.answers.every(isValidAnswer);
+  const resultData = candidate && typeof candidate === 'object' && hasValidAnswers
+    ? candidate
+    : null;
 
   if (!resultData || !resultData.answers || resultData.answers.length === 0) {
     return (
@@ -86,9 +102,9 @@ const Results = () => {
 
   const handleRetakeMistakes = () => {
     const missedQuestions = resultData.answers
-      .filter(ans => ans.selected !== ans.correct)
-      .map(ans => ({
-        id: ans.questionId || Math.random(),
+      .filter(ans => ans.selected == null || ans.selected !== ans.correct)
+      .map((ans, index) => ({
+        id: ans.questionId ?? `retake-${index}`,
         question: ans.question,
         options: ans.options,
         correct: ans.correct,
@@ -108,17 +124,21 @@ const Results = () => {
   const handleShareResult = () => {
     const shareText = `🎓 GAIA Sınav Sonucum:\n- Başarı Oranı: %${percentage}\n- Doğru: ${correctCount} | Yanlış: ${wrongCount} | Boş: ${blankCount}\n- Toplam Soru: ${total}`;
     
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareText);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } else {
+    if (!navigator.clipboard?.writeText) {
       alert(shareText);
+      return;
     }
+
+    navigator.clipboard.writeText(shareText)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      })
+      .catch(() => alert(shareText));
   };
 
   const formatSecs = (s) => {
-    if (!s) return null;
+    if (!Number.isFinite(s) || s < 0) return null;
     const m = Math.floor(s / 60);
     const sec = s % 60;
     return `${m > 0 ? `${m} dk ` : ''}${sec} sn`;
@@ -131,7 +151,7 @@ const Results = () => {
         <p className="results-subtitle">
           Testi tamamladınız! İşte detaylı performans analiziniz.
         </p>
-        {resultData.elapsedSeconds && (
+        {Number.isFinite(resultData.elapsedSeconds) && resultData.elapsedSeconds > 0 && (
           <div className="elapsed-time-badge">
             <Clock size={14} /> Toplam Süre: {formatSecs(resultData.elapsedSeconds)}
           </div>
@@ -196,7 +216,7 @@ const Results = () => {
         
         <div className="review-list">
           {filteredAnswers.map((ans, idx) => {
-            const originalIndex = resultData.answers.findIndex(a => a.question === ans.question);
+            const originalIndex = resultData.answers.indexOf(ans);
             const isCorrect = ans.selected === ans.correct;
             const isBlank = ans.selected === null || ans.selected === undefined;
 

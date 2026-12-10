@@ -1,7 +1,9 @@
 .results-container {
   max-width: 950px;
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
-  padding: 1rem 1.5rem 5rem;
+  padding: 1rem clamp(1rem, 4vw, 1.5rem) 5rem;
 }
 
 .results-empty-container {
@@ -17,7 +19,7 @@
 }
 
 .results-title {
-  font-size: 2.5rem;
+  font-size: clamp(2rem, 6vw, 2.5rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   margin-bottom: 0.5rem;
@@ -50,6 +52,7 @@
 /* ── Dashboard ── */
 .score-dashboard {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 3rem;
   padding: 2.5rem 3rem;
@@ -97,8 +100,9 @@
 
 .score-stats {
   flex-grow: 1;
+  min-width: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   gap: 1.25rem;
 }
 
@@ -227,7 +231,7 @@
 
 .compare-item {
   flex: 1;
-  min-width: 250px;
+  min-width: min(250px, 100%);
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -342,10 +346,18 @@
     padding: 2rem;
     gap: 2rem;
   }
-  .score-stats { width: 100%; grid-template-columns: 1fr; }
+  .score-stats { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .review-card { padding: 1.5rem; }
   .compare-item { min-width: 100%; }
   .results-actions { flex-direction: column; }
   .results-actions button { width: 100%; justify-content: center; }
   .review-section-header { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 480px) {
+  .score-dashboard { padding: 1.25rem; gap: 1.5rem; }
+  .score-chart-wrapper { width: 160px; height: 160px; }
+  .score-stats { grid-template-columns: minmax(0, 1fr); }
+  .review-card { padding: 1.25rem; }
+  .compare-item { padding: 0.875rem; }
 }
