@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, Moon, Sun, History, Home, X, Timer } from 'lucide-react';
+import CreditLink from './CreditLink';
 import './Navbar.css';
 
 const Navbar = ({ theme, toggleTheme, isPomoOpen, setIsPomoOpen }) => {
@@ -12,10 +13,13 @@ const Navbar = ({ theme, toggleTheme, isPomoOpen, setIsPomoOpen }) => {
   return (
     <header className="navbar">
       <div className="navbar-inner">
-        <Link to="/" className="navbar-logo" onClick={() => setIsOpen(false)}>
-          <span className="logo-icon">🎓</span>
-          <span className="logo-text">GA<span className="logo-accent">IA</span></span>
-        </Link>
+        <div className="navbar-brand">
+          <Link to="/" className="navbar-logo" onClick={() => setIsOpen(false)}>
+            <span className="logo-icon">🎓</span>
+            <span className="logo-text">GA<span className="logo-accent">IA</span></span>
+          </Link>
+          <CreditLink placement="header" />
+        </div>
 
         <nav className="navbar-nav" aria-label="Ana gezinme">
           <Link to="/" className={`nav-item ${isActive('/') ? 'active' : ''}`} aria-current={isActive('/') ? 'page' : undefined}>

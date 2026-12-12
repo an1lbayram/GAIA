@@ -12,8 +12,8 @@
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
-  padding: 0 clamp(1rem, 4vw, 1.5rem);
-  height: 60px;
+  padding: 6px clamp(1rem, 4vw, 1.5rem);
+  min-height: 60px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -21,6 +21,20 @@
 }
 
 /* ── Logo ── */
+.navbar-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.navbar-brand .credit-btn-small {
+  min-height: 1.5rem;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.66rem;
+}
+
 .navbar-logo {
   display: flex;
   align-items: center;

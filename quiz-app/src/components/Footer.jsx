@@ -1,4 +1,5 @@
 import { ExternalLink, Sparkles } from 'lucide-react';
+import CreditLink from './CreditLink';
 import './Footer.css';
 
 const Footer = () => {
@@ -12,15 +13,7 @@ const Footer = () => {
         </div>
         
         <div className="footer-center">
-          <span>Created by</span>
-          <a 
-            href="https://an1lbayram-github-io.vercel.app/" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="footer-author"
-          >
-            an1lbayram
-          </a>
+          <CreditLink placement="footer" live />
         </div>
         
         <div className="footer-right">

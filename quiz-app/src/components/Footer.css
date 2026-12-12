@@ -54,23 +54,6 @@
   color: var(--text-muted);
 }
 
-.footer-author {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.85rem;
-  padding: 3px 8px;
-  border-radius: 6px;
-  transition: all var(--transition-fast);
-}
-
-.footer-author:hover {
-  background: var(--accent-glow);
-}
-
 .footer-right {
   display: flex;
   gap: 6px;
